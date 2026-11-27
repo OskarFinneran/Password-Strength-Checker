@@ -6,8 +6,33 @@
   <title>Password Strength Checker</title>
   <style>
     :root {
+      --bg-gradient:
+        radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.28), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.28), transparent 45%),
+        linear-gradient(135deg, #090d16 0%, #0f172a 50%, #111827 100%);
+      --card-bg: rgba(15, 23, 42, 0.94);
+      --card-border: rgba(148, 163, 184, 0.25);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --input-bg: #0b1220;
+      --input-border: #334155;
+      --panel-bg: rgba(30, 41, 59, 0.65);
       --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.25);
+      --accent-glow: rgba(56, 189, 248, 0.28);
+    }
+
+    body.light-theme {
+      --bg-gradient:
+        radial-gradient(circle at 15% 18%, rgba(56, 189, 248, 0.35), transparent 42%),
+        radial-gradient(circle at 85% 82%, rgba(236, 72, 153, 0.24), transparent 45%),
+        linear-gradient(135deg, #eff6ff 0%, #faf5ff 52%, #fdf2f8 100%);
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: rgba(148, 163, 184, 0.4);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --panel-bg: #f1f5f9;
     }
 
     * {
@@ -16,67 +41,26 @@
     }
 
     body {
-      background:
-        radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.28), transparent 40%),
-        radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.28), transparent 45%),
-        radial-gradient(circle at 50% 50%, var(--accent-glow), transparent 60%),
-        linear-gradient(135deg, #090d16 0%, #0f172a 50%, #111827 100%);
-      color: #f8fafc;
+      background: var(--bg-gradient);
+      color: var(--text-main);
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
       margin: 0;
       padding: 1rem;
-      transition: background 0.4s ease, color 0.3s ease;
-    }
-
-    body.light-theme {
-      background:
-        radial-gradient(circle at 15% 18%, rgba(56, 189, 248, 0.35), transparent 42%),
-        radial-gradient(circle at 85% 82%, rgba(236, 72, 153, 0.25), transparent 45%),
-        radial-gradient(circle at 50% 50%, var(--accent-glow), transparent 60%),
-        linear-gradient(135deg, #eff6ff 0%, #faf5ff 52%, #fdf2f8 100%);
-      color: #0f172a;
+      transition: background 0.35s ease, color 0.3s ease;
     }
 
     .card {
-      position: relative;
-      background: linear-gradient(160deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
-      backdrop-filter: blur(12px);
-      padding: 2.1rem;
+      background: var(--card-bg);
+      padding: 2rem;
       border-radius: 18px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      box-shadow:
-        0 20px 45px rgba(0, 0, 0, 0.55),
-        0 0 32px var(--accent-glow);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35), 0 0 28px var(--accent-glow);
       width: 100%;
-      max-width: 440px;
-      transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
-    }
-
-    body.light-theme .card {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.96));
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      box-shadow:
-        0 20px 40px rgba(15, 23, 42, 0.12),
-        0 0 28px var(--accent-glow);
-    }
-
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 18px;
-      padding: 1.5px;
-      background: linear-gradient(135deg, #38bdf8, #a855f7, #ec4899, var(--accent));
-      -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-      opacity: 0.75;
+      max-width: 460px;
+      transition: background 0.35s ease, box-shadow 0.35s ease;
     }
 
     .header-row {
@@ -84,54 +68,33 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 1.35rem;
+      margin-bottom: 1.25rem;
     }
 
     h2 {
       margin: 0;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       font-size: 1.2rem;
       font-weight: 800;
-      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    body.light-theme h2 {
-      background: linear-gradient(90deg, #0284c7, #9333ea, #db2777);
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .theme-btn {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(168, 85, 247, 0.22));
-      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: var(--panel-bg);
+      border: 1px solid var(--card-border);
       border-radius: 999px;
-      color: #f8fafc;
+      color: var(--text-main);
       cursor: pointer;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       padding: 6px 12px;
       white-space: nowrap;
-      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
     }
 
     .theme-btn:hover {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(168, 85, 247, 0.35));
-    }
-
-    .theme-btn:active {
-      transform: scale(0.96);
-    }
-
-    body.light-theme .theme-btn {
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(147, 51, 234, 0.14));
-      border-color: rgba(100, 116, 139, 0.3);
-      color: #1e293b;
-    }
-
-    body.light-theme .theme-btn:hover {
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.22), rgba(147, 51, 234, 0.24));
+      border-color: var(--accent);
     }
 
     .input-group {
@@ -142,20 +105,14 @@
 
     input {
       width: 100%;
-      padding: 13px 68px 13px 14px;
+      padding: 13px 72px 13px 14px;
       border-radius: 10px;
-      border: 2px solid #334155;
-      background-color: rgba(15, 23, 42, 0.85);
-      color: #fff;
+      border: 2px solid var(--input-border);
+      background-color: var(--input-bg);
+      color: var(--text-main);
       font-size: 1rem;
       outline: none;
-      transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s, color 0.25s;
-    }
-
-    body.light-theme input {
-      border-color: #cbd5e1;
-      background-color: #ffffff;
-      color: #0f172a;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     input:focus {
@@ -166,49 +123,47 @@
     .toggle-btn {
       position: absolute;
       right: 9px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(168, 85, 247, 0.22));
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.25));
+      border: 1px solid var(--card-border);
       border-radius: 7px;
-      color: #e2e8f0;
+      color: var(--text-main);
       cursor: pointer;
       font-size: 0.8rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+      font-weight: 700;
+      padding: 6px 10px;
+      z-index: 2;
     }
 
-    .toggle-btn:hover {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(168, 85, 247, 0.35));
-      color: #fff;
+    .analyze-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #0284c7, #7c3aed, #db2777);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: opacity 0.2s, transform 0.15s;
     }
 
-    .toggle-btn:active {
-      transform: scale(0.96);
+    .analyze-btn:hover {
+      opacity: 0.94;
     }
 
-    body.light-theme .toggle-btn {
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(219, 39, 119, 0.12));
-      border-color: rgba(100, 116, 139, 0.28);
-      color: #1e293b;
-    }
-
-    body.light-theme .toggle-btn:hover {
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.22), rgba(219, 39, 119, 0.22));
-      color: #0f172a;
+    .analyze-btn:active {
+      transform: scale(0.99);
     }
 
     .meter-container {
       height: 11px;
-      background-color: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      background-color: var(--panel-bg);
+      border: 1px solid var(--card-border);
       border-radius: 999px;
       margin: 16px 0 10px;
       overflow: hidden;
-    }
-
-    body.light-theme .meter-container {
-      background-color: #e2e8f0;
-      border-color: rgba(100, 116, 139, 0.25);
     }
 
     .meter-bar {
@@ -216,8 +171,7 @@
       width: 0%;
       border-radius: 999px;
       background: linear-gradient(90deg, #f43f5e, #fb7185);
-      box-shadow: 0 0 12px var(--accent-glow);
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+      transition: width 0.3s ease, background 0.3s ease;
     }
 
     .meta-row {
@@ -225,30 +179,74 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.85rem;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .entropy-badge {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #0284c7;
       padding: 3px 10px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.8rem;
     }
 
-    body.light-theme .entropy-badge {
-      background: rgba(2, 132, 199, 0.12);
-      border-color: rgba(2, 132, 199, 0.3);
-      color: #0369a1;
+    body:not(.light-theme) .entropy-badge {
+      color: #7dd3fc;
     }
 
     .strength-text {
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.95rem;
-      letter-spacing: 0.3px;
-      transition: color 0.3s ease;
+    }
+
+    .report-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .report-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .report-summary {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .stat-pill {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+
+    .stat-label {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+    }
+
+    .stat-value {
+      font-weight: 700;
+      font-size: 0.88rem;
     }
 
     .feedback-list {
@@ -258,68 +256,55 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      font-size: 0.87rem;
+      font-size: 0.86rem;
     }
 
     .feedback-list li {
       padding: 9px 12px;
       border-radius: 9px;
-      background-color: rgba(15, 23, 42, 0.65);
+      background-color: var(--panel-bg);
       border-left: 3px solid #64748b;
-      color: #cbd5e1;
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
       line-height: 1.35;
-      transition: background-color 0.25s, border-color 0.25s, color 0.25s;
     }
 
     .feedback-list li.good {
-      background-color: rgba(34, 197, 94, 0.12);
-      border-left-color: #22c55e;
+      background-color: rgba(34, 197, 94, 0.14);
+      border-left-color: #16a34a;
+      color: #15803d;
+    }
+
+    body:not(.light-theme) .feedback-list li.good {
       color: #86efac;
     }
 
     .feedback-list li.warn {
-      background-color: rgba(245, 158, 11, 0.12);
-      border-left-color: #f59e0b;
+      background-color: rgba(245, 158, 11, 0.14);
+      border-left-color: #d97706;
+      color: #b45309;
+    }
+
+    body:not(.light-theme) .feedback-list li.warn {
       color: #fde68a;
     }
 
     .feedback-list li.bad {
       background-color: rgba(244, 63, 94, 0.14);
-      border-left-color: #f43f5e;
-      color: #fda4af;
-    }
-
-    .feedback-list li.neutral {
-      background-color: rgba(168, 85, 247, 0.1);
-      border-left-color: #c084fc;
-      color: #e9d5ff;
-    }
-
-    body.light-theme .feedback-list li.good {
-      background-color: rgba(22, 163, 74, 0.12);
-      border-left-color: #16a34a;
-      color: #15803d;
-    }
-
-    body.light-theme .feedback-list li.warn {
-      background-color: rgba(217, 119, 6, 0.12);
-      border-left-color: #d97706;
-      color: #b45309;
-    }
-
-    body.light-theme .feedback-list li.bad {
-      background-color: rgba(225, 29, 72, 0.12);
       border-left-color: #e11d48;
       color: #be123c;
     }
 
-    body.light-theme .feedback-list li.neutral {
-      background-color: rgba(147, 51, 234, 0.1);
+    body:not(.light-theme) .feedback-list li.bad {
+      color: #fda4af;
+    }
+
+    .feedback-list li.neutral {
+      background-color: rgba(168, 85, 247, 0.12);
       border-left-color: #9333ea;
       color: #6b21a8;
+    }
+
+    body:not(.light-theme) .feedback-list li.neutral {
+      color: #e9d5ff;
     }
   </style>
 </head>
@@ -331,9 +316,16 @@
     </div>
 
     <div class="input-group">
-      <input type="password" id="password" placeholder="Enter a password..." autocomplete="new-password" />
+      <input
+        type="password"
+        id="password"
+        placeholder="Enter a password to analyze..."
+        autocomplete="new-password"
+      />
       <button type="button" class="toggle-btn" id="toggle">Show</button>
     </div>
+
+    <button type="button" class="analyze-btn" id="analyze-btn">Analyze Password</button>
 
     <div class="meter-container">
       <div class="meter-bar" id="meter-bar"></div>
@@ -341,12 +333,37 @@
 
     <div class="meta-row">
       <span class="entropy-badge" id="entropy-readout">0 bits</span>
-      <span class="strength-text" id="strength-text" style="color: #94a3b8;">Enter a password</span>
+      <span class="strength-text" id="strength-text" style="color: #64748b;">Waiting for input</span>
+    </div>
+
+    <div class="report-box" id="report-box">
+      <p class="report-title">Strength Report</p>
+      <p class="report-summary" id="report-summary">
+        Type a password above or click <strong>Analyze Password</strong> to generate a full strength breakdown.
+      </p>
+      <div class="report-grid">
+        <div class="stat-pill">
+          <span class="stat-label">Length</span>
+          <span class="stat-value" id="stat-length">0 chars</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Character Mix</span>
+          <span class="stat-value" id="stat-mix">None</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Est. Crack Time</span>
+          <span class="stat-value" id="stat-crack">—</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Rating</span>
+          <span class="stat-value" id="stat-rating">Unrated</span>
+        </div>
+      </div>
     </div>
 
     <ul class="feedback-list" id="feedback-list">
-      <li class="neutral">✦ Type a password to test length, patterns, and strength.</li>
-      <li class="neutral">✦ Aim for 12–16+ characters or a memorable passphrase.</li>
+      <li class="neutral">✦ Enter a password to check length, patterns, and predictability.</li>
+      <li class="neutral">✦ Aim for 12–16+ characters or a multi-word passphrase.</li>
     </ul>
   </div>
 
@@ -354,9 +371,15 @@
     const passwordInput = document.getElementById("password");
     const toggleBtn = document.getElementById("toggle");
     const themeToggleBtn = document.getElementById("theme-toggle");
+    const analyzeBtn = document.getElementById("analyze-btn");
     const meterBar = document.getElementById("meter-bar");
     const strengthText = document.getElementById("strength-text");
     const entropyReadout = document.getElementById("entropy-readout");
+    const reportSummary = document.getElementById("report-summary");
+    const statLength = document.getElementById("stat-length");
+    const statMix = document.getElementById("stat-mix");
+    const statCrack = document.getElementById("stat-crack");
+    const statRating = document.getElementById("stat-rating");
     const feedbackList = document.getElementById("feedback-list");
 
     const COMMON_PASSWORDS = new Set([
@@ -384,7 +407,7 @@
       "1": "i",
       "!": "i",
       "0": "o",
-      "\$": "s",
+      "$": "s",
       "5": "s",
       "7": "t",
       "+": "t"
@@ -420,14 +443,26 @@
       return false;
     }
 
+    function estimateCrackTime(entropyBits) {
+      if (entropyBits <= 20) return "Instant";
+      if (entropyBits < 36) return "Minutes to hours";
+      if (entropyBits < 55) return "Days to months";
+      if (entropyBits < 75) return "Years to decades";
+      return "Centuries+";
+    }
+
     function evaluatePassword(password) {
       if (!password) {
         return {
           score: 0,
           entropyBits: 0,
+          mixLabel: "None",
+          crackTime: "—",
+          summary:
+            "Type a password above or click Analyze Password to generate a full strength breakdown.",
           items: [
-            { text: "Type a password to test length, patterns, and strength.", type: "neutral" },
-            { text: "Aim for 12–16+ characters or a memorable passphrase.", type: "neutral" }
+            { text: "Enter a password to check length, patterns, and predictability.", type: "neutral" },
+            { text: "Aim for 12–16+ characters or a multi-word passphrase.", type: "neutral" }
           ]
         };
       }
@@ -438,15 +473,223 @@
       const hasDigit = /\d/.test(password);
       const hasSymbol = /[^a-zA-Z0-9]/.test(password);
 
+      const mixParts = [];
       let poolSize = 0;
-      if (hasLower) poolSize += 26;
-      if (hasUpper) poolSize += 26;
-      if (hasDigit) poolSize += 10;
-      if (hasSymbol) poolSize += 32;
+      if (hasLower) {
+        poolSize += 26;
+        mixParts.push("a-z");
+      }
+      if (hasUpper) {
+        poolSize += 26;
+        mixParts.push("A-Z");
+      }
+      if (hasDigit) {
+        poolSize += 10;
+        mixParts.push("0-9");
+      }
+      if (hasSymbol) {
+        poolSize += 32;
+        mixParts.push("#$!");
+      }
 
       let entropy = poolSize > 0 ? password.length * Math.log2(poolSize) : 0;
 
       const repeatMatches = password.match(/(.)\1{2,}/g) || [];
       if (repeatMatches.length > 0) {
         entropy -= repeatMatches.length * 10;
-        items.
+        items.push({
+          text: "Avoid repeating the same character 3+ times in a row.",
+          type: "warn"
+        });
+      }
+
+      if (/(.{3,})\1+/.test(password.toLowerCase())) {
+        entropy -= 12;
+        items.push({
+          text: "Avoid repeating the same chunk or pattern.",
+          type: "warn"
+        });
+      }
+
+      if (hasSequentialRun(password, 4)) {
+        entropy -= 12;
+        items.push({
+          text: "Avoid sequential runs or keyboard walks (like 1234 or qwerty).",
+          type: "warn"
+        });
+      }
+
+      const normalized = normalizeLeet(password);
+      const isCommon =
+        COMMON_PASSWORDS.has(password.toLowerCase()) ||
+        COMMON_PASSWORDS.has(normalized);
+
+      if (isCommon) {
+        entropy = Math.min(entropy, 15);
+        items.unshift({
+          text: "Matches a common or easily guessed password.",
+          type: "bad"
+        });
+      }
+
+      if (password.length < 12) {
+        items.push({
+          text: `Currently ${password.length} chars — 12–16+ chars is much stronger.`,
+          type: "warn"
+        });
+      } else {
+        items.push({
+          text: `Good length (${password.length} characters).`,
+          type: "good"
+        });
+      }
+
+      const cleanEntropy = Math.max(0, Math.round(entropy));
+
+      let score = 1;
+      if (cleanEntropy >= 75) score = 5;
+      else if (cleanEntropy >= 55) score = 4;
+      else if (cleanEntropy >= 36) score = 3;
+      else if (cleanEntropy >= 20) score = 2;
+
+      if (isCommon) {
+        score = Math.min(score, 1);
+      }
+
+      if (items.every((item) => item.type === "good")) {
+        items.unshift({
+          text: "No common patterns or weak repeats detected.",
+          type: "good"
+        });
+      }
+
+      const summaries = {
+        1: "Very weak — vulnerable to instant guessing or dictionary attacks.",
+        2: "Weak — needs more length and fewer predictable patterns.",
+        3: "Fair — decent baseline, but adding length or mixing word types will make it much safer.",
+        4: "Strong — good entropy and resistance against common cracking techniques.",
+        5: "Very strong — high unpredictability and well protected against brute-force attacks."
+      };
+
+      return {
+        score,
+        entropyBits: cleanEntropy,
+        mixLabel: mixParts.length ? mixParts.join(", ") : "None",
+        crackTime: estimateCrackTime(cleanEntropy),
+        summary: summaries[score],
+        items: items.slice(0, 4)
+      };
+    }
+
+    const LEVELS = [
+      {
+        width: "0%",
+        gradient: "linear-gradient(90deg, #94a3b8, #cbd5e1)",
+        color: "#94a3b8",
+        lightColor: "#64748b",
+        glow: "rgba(56, 189, 248, 0.25)",
+        text: "Waiting for input"
+      },
+      {
+        width: "20%",
+        gradient: "linear-gradient(90deg, #e11d48, #fb7185)",
+        color: "#fb7185",
+        lightColor: "#e11d48",
+        glow: "rgba(244, 63, 94, 0.32)",
+        text: "Very Weak"
+      },
+      {
+        width: "40%",
+        gradient: "linear-gradient(90deg, #ea580c, #fb923c)",
+        color: "#fb923c",
+        lightColor: "#ea580c",
+        glow: "rgba(249, 115, 22, 0.32)",
+        text: "Weak"
+      },
+      {
+        width: "60%",
+        gradient: "linear-gradient(90deg, #eab308, #facc15)",
+        color: "#facc15",
+        lightColor: "#ca8a04",
+        glow: "rgba(234, 179, 8, 0.28)",
+        text: "Fair"
+      },
+      {
+        width: "80%",
+        gradient: "linear-gradient(90deg, #06b6d4, #34d399)",
+        color: "#34d399",
+        lightColor: "#0d9488",
+        glow: "rgba(52, 211, 153, 0.32)",
+        text: "Strong"
+      },
+      {
+        width: "100%",
+        gradient: "linear-gradient(90deg, #10b981, #22d3ee, #a855f7)",
+        color: "#4ade80",
+        lightColor: "#16a34a",
+        glow: "rgba(34, 197, 94, 0.38)",
+        text: "Very Strong"
+      }
+    ];
+
+    function renderStrength() {
+      const val = passwordInput.value;
+      const result = evaluatePassword(val);
+      const level = val.length === 0 ? LEVELS[0] : LEVELS[result.score];
+      const isLight = document.body.classList.contains("light-theme");
+      const activeColor = isLight ? level.lightColor : level.color;
+
+      document.documentElement.style.setProperty("--accent", activeColor);
+      document.documentElement.style.setProperty("--accent-glow", level.glow);
+
+      meterBar.style.width = level.width;
+      meterBar.style.background = level.gradient;
+      strengthText.textContent = level.text;
+      strengthText.style.color = activeColor;
+      entropyReadout.textContent = `${result.entropyBits} bits`;
+
+      reportSummary.textContent = result.summary;
+      statLength.textContent = `${val.length} chars`;
+      statMix.textContent = result.mixLabel;
+      statCrack.textContent = result.crackTime;
+      statRating.textContent = val.length === 0 ? "Unrated" : `${result.score} / 5 (${level.text})`;
+      statRating.style.color = activeColor;
+
+      feedbackList.innerHTML = "";
+      result.items.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = item.type;
+        const icon =
+          item.type === "good" ? "✔" : item.type === "bad" ? "✖" : item.type === "warn" ? "▲" : "✦";
+        li.textContent = `${icon} ${item.text}`;
+        feedbackList.appendChild(li);
+      });
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const isLight = document.body.classList.toggle("light-theme");
+      themeToggleBtn.textContent = isLight ? "🌙 Dark Theme" : "☀ Light Theme";
+      renderStrength();
+    });
+
+    toggleBtn.addEventListener("click", () => {
+      const isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+      toggleBtn.textContent = isPassword ? "Hide" : "Show";
+    });
+
+    analyzeBtn.addEventListener("click", () => {
+      renderStrength();
+      passwordInput.focus();
+    });
+
+    passwordInput.addEventListener("input", renderStrength);
+    passwordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        renderStrength();
+      }
+    });
+  </script>
+</body>
+</html>
