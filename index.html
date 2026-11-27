@@ -9,6 +9,7 @@
       box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     body {
       background-color: #0f172a;
       color: #f8fafc;
@@ -19,27 +20,31 @@
       margin: 0;
       padding: 1rem;
     }
+
     .card {
       background-color: #1e293b;
       padding: 2rem;
       border-radius: 12px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
     }
+
     h2 {
       margin-top: 0;
       text-align: center;
       letter-spacing: 1px;
     }
+
     .input-group {
       position: relative;
       display: flex;
       align-items: center;
     }
+
     input {
       width: 100%;
-      padding: 12px 45px 12px 12px;
+      padding: 12px 54px 12px 12px;
       border-radius: 8px;
       border: 2px solid #334155;
       background-color: #0f172a;
@@ -48,9 +53,11 @@
       outline: none;
       transition: border-color 0.2s;
     }
+
     input:focus {
       border-color: #38bdf8;
     }
+
     .toggle-btn {
       position: absolute;
       right: 10px;
@@ -59,7 +66,13 @@
       color: #94a3b8;
       cursor: pointer;
       font-size: 0.85rem;
+      padding: 4px 6px;
     }
+
+    .toggle-btn:hover {
+      color: #f8fafc;
+    }
+
     .meter-container {
       height: 10px;
       background-color: #334155;
@@ -67,56 +80,77 @@
       margin: 14px 0 8px;
       overflow: hidden;
     }
+
     .meter-bar {
       height: 100%;
       width: 0%;
       background-color: #ef4444;
       transition: width 0.3s ease, background-color 0.3s ease;
     }
-    .strength-text {
-      font-weight: bold;
-      font-size: 0.9rem;
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
       margin-bottom: 16px;
-      text-align: right;
       color: #94a3b8;
     }
-    ul {
+
+    .strength-text {
+      font-weight: bold;
+      font-size: 0.92rem;
+    }
+
+    .feedback-list {
       list-style: none;
       padding: 0;
       margin: 0;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
-    li {
+
+    .feedback-list li {
       margin-bottom: 8px;
-      color: #94a3b8;
+      color: #cbd5e1;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
+      line-height: 1.35;
     }
-    li.valid {
+
+    .feedback-list li.good {
       color: #4ade80;
+    }
+
+    .feedback-list li.warn {
+      color: #fbbf24;
+    }
+
+    .feedback-list li.bad {
+      color: #f87171;
     }
   </style>
 </head>
 <body>
   <div class="card">
     <h2>PASSWORD CHECKER</h2>
+
     <div class="input-group">
-      <input type="password" id="password" placeholder="Enter a password..." />
+      <input type="password" id="password" placeholder="Enter a password..." autocomplete="new-password" />
       <button type="button" class="toggle-btn" id="toggle">Show</button>
     </div>
 
     <div class="meter-container">
       <div class="meter-bar" id="meter-bar"></div>
     </div>
-    <div class="strength-text" id="strength-text">Enter a password</div>
 
-    <ul>
-      <li id="req-length">✖ At least 8 characters</li>
-      <li id="req-upper">✖ At least one uppercase letter</li>
-      <li id="req-lower">✖ At least one lowercase letter</li>
-      <li id="req-number">✖ At least one number</li>
-      <li id="req-special">✖ At least one special character (!@#$...)</li>
+    <div class="meta-row">
+      <span id="entropy-readout">0 bits</span>
+      <span class="strength-text" id="strength-text">Enter a password</span>
+    </div>
+
+    <ul class="feedback-list" id="feedback-list">
+      <li>• Type a password to see length, pattern, and strength feedback.</li>
     </ul>
   </div>
 
@@ -125,13 +159,182 @@
     const toggleBtn = document.getElementById("toggle");
     const meterBar = document.getElementById("meter-bar");
     const strengthText = document.getElementById("strength-text");
+    const entropyReadout = document.getElementById("entropy-readout");
+    const feedbackList = document.getElementById("feedback-list");
 
-    const requirements = [
-      { id: "req-length", regex: /.{8,}/, label: "At least 8 characters" },
-      { id: "req-upper", regex: /[A-Z]/, label: "At least one uppercase letter" },
-      { id: "req-lower", regex: /[a-z]/, label: "At least one lowercase letter" },
-      { id: "req-number", regex: /[0-9]/, label: "At least one number" },
-      { id: "req-special", regex: /[^A-Za-z0-9]/, label: "At least one special character (!@#$...)" }
+    const COMMON_PASSWORDS = new Set([
+      "password",
+      "123456",
+      "12345678",
+      "123456789",
+      "qwerty",
+      "abc123",
+      "letmein",
+      "monkey",
+      "dragon",
+      "admin",
+      "welcome",
+      "iloveyou",
+      "passw0rd",
+      "password1",
+      "password123"
+    ]);
+
+    const LEET_MAP = {
+      "@": "a",
+      "4": "a",
+      "3": "e",
+      "1": "i",
+      "!": "i",
+      "0": "o",
+      "$": "s",
+      "5": "s",
+      "7": "t",
+      "+": "t"
+    };
+
+    const SEQUENCES = [
+      "abcdefghijklmnopqrstuvwxyz",
+      "0123456789",
+      "qwertyuiop",
+      "asdfghjkl",
+      "zxcvbnm"
+    ];
+
+    function normalizeLeet(str) {
+      return str
+        .toLowerCase()
+        .split("")
+        .map((ch) => LEET_MAP[ch] || ch)
+        .join("");
+    }
+
+    function hasSequentialRun(str, runLength = 4) {
+      const lower = str.toLowerCase();
+      for (let i = 0; i <= lower.length - runLength; i++) {
+        const chunk = lower.slice(i, i + runLength);
+        for (const seq of SEQUENCES) {
+          const rev = seq.split("").reverse().join("");
+          if (seq.includes(chunk) || rev.includes(chunk)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function evaluatePassword(password) {
+      if (!password) {
+        return {
+          score: 0,
+          entropyBits: 0,
+          items: [
+            { text: "Type a password to test length, patterns, and strength.", type: "neutral" },
+            { text: "Aim for 12–16+ characters or a memorable passphrase.", type: "neutral" }
+          ]
+        };
+      }
+
+      const items = [];
+      const hasLower = /[a-z]/.test(password);
+      const hasUpper = /[A-Z]/.test(password);
+      const hasDigit = /\d/.test(password);
+      const hasSymbol = /[^a-zA-Z0-9]/.test(password);
+
+      let poolSize = 0;
+      if (hasLower) poolSize += 26;
+      if (hasUpper) poolSize += 26;
+      if (hasDigit) poolSize += 10;
+      if (hasSymbol) poolSize += 32;
+
+      let entropy = poolSize > 0 ? password.length * Math.log2(poolSize) : 0;
+
+      // Penalize immediate repeated characters like "aaa" or "111"
+      const repeatMatches = password.match(/(.)\1{2,}/g) || [];
+      if (repeatMatches.length > 0) {
+        entropy -= repeatMatches.length * 10;
+        items.push({
+          text: "Avoid repeating the same character 3+ times in a row.",
+          type: "warn"
+        });
+      }
+
+      // Penalize repeated substrings like "abcabc"
+      if (/(.{3,})\1+/.test(password.toLowerCase())) {
+        entropy -= 12;
+        items.push({
+          text: "Avoid repeating the same chunk or pattern.",
+          type: "warn"
+        });
+      }
+
+      // Penalize sequential or keyboard walks
+      if (hasSequentialRun(password, 4)) {
+        entropy -= 12;
+        items.push({
+          text: "Avoid sequential runs or keyboard walks (like 1234 or qwerty).",
+          type: "warn"
+        });
+      }
+
+      const normalized = normalizeLeet(password);
+      const isCommon =
+        COMMON_PASSWORDS.has(password.toLowerCase()) ||
+        COMMON_PASSWORDS.has(normalized);
+
+      if (isCommon) {
+        entropy = Math.min(entropy, 15);
+        items.unshift({
+          text: "Matches a common or easily guessed password.",
+          type: "bad"
+        });
+      }
+
+      if (password.length < 12) {
+        items.push({
+          text: `Currently ${password.length} chars — 12–16+ chars is much stronger.`,
+          type: "warn"
+        });
+      } else {
+        items.push({
+          text: `Good length (${password.length} characters).`,
+          type: "good"
+        });
+      }
+
+      const cleanEntropy = Math.max(0, Math.round(entropy));
+
+      let score = 1;
+      if (cleanEntropy >= 75) score = 5;
+      else if (cleanEntropy >= 55) score = 4;
+      else if (cleanEntropy >= 36) score = 3;
+      else if (cleanEntropy >= 20) score = 2;
+
+      if (isCommon) {
+        score = Math.min(score, 1);
+      }
+
+      if (items.every((item) => item.type === "good")) {
+        items.unshift({
+          text: "No common patterns or weak repeats detected.",
+          type: "good"
+        });
+      }
+
+      return {
+        score,
+        entropyBits: cleanEntropy,
+        items: items.slice(0, 4)
+      };
+    }
+
+    const LEVELS = [
+      { width: "0%", color: "#94a3b8", text: "Enter a password" },
+      { width: "20%", color: "#ef4444", text: "Very Weak" },
+      { width: "40%", color: "#f97316", text: "Weak" },
+      { width: "60%", color: "#eab308", text: "Fair" },
+      { width: "80%", color: "#84cc16", text: "Strong" },
+      { width: "100%", color: "#22c55e", text: "Very Strong" }
     ];
 
     toggleBtn.addEventListener("click", () => {
@@ -142,34 +345,24 @@
 
     passwordInput.addEventListener("input", () => {
       const val = passwordInput.value;
-      let score = 0;
+      const result = evaluatePassword(val);
+      const level = val.length === 0 ? LEVELS[0] : LEVELS[result.score];
 
-      requirements.forEach((req) => {
-        const el = document.getElementById(req.id);
-        if (req.regex.test(val)) {
-          score++;
-          el.classList.add("valid");
-          el.textContent = `✔ ${req.label}`;
-        } else {
-          el.classList.remove("valid");
-          el.textContent = `✖ ${req.label}`;
-        }
+      meterBar.style.width = level.width;
+      meterBar.style.backgroundColor = level.color;
+      strengthText.textContent = level.text;
+      strengthText.style.color = val.length === 0 ? "#94a3b8" : level.color;
+      entropyReadout.textContent = `${result.entropyBits} bits`;
+
+      feedbackList.innerHTML = "";
+      result.items.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = item.type;
+        const icon =
+          item.type === "good" ? "✔" : item.type === "bad" ? "✖" : "•";
+        li.textContent = `${icon} ${item.text}`;
+        feedbackList.appendChild(li);
       });
-
-      const levels = [
-        { width: "0%", color: "#ef4444", text: "Enter a password" },
-        { width: "20%", color: "#ef4444", text: "Very Weak" },
-        { width: "40%", color: "#f97316", text: "Weak" },
-        { width: "60%", color: "#eab308", text: "Moderate" },
-        { width: "80%", color: "#84cc16", text: "Strong" },
-        { width: "100%", color: "#22c55e", text: "Very Strong" }
-      ];
-
-      const current = val.length === 0 ? levels[0] : levels[score];
-      meterBar.style.width = current.width;
-      meterBar.style.backgroundColor = current.color;
-      strengthText.textContent = current.text;
-      strengthText.style.color = val.length === 0 ? "#94a3b8" : current.color;
     });
   </script>
 </body>
