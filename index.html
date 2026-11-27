@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Strength Checker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 1rem;
+    }
+    .card {
+      background-color: #1e293b;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      width: 100%;
+      max-width: 400px;
+    }
+    h2 {
+      margin-top: 0;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    .input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    input {
+      width: 100%;
+      padding: 12px 45px 12px 12px;
+      border-radius: 8px;
+      border: 2px solid #334155;
+      background-color: #0f172a;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus {
+      border-color: #38bdf8;
+    }
+    .toggle-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .meter-container {
+      height: 10px;
+      background-color: #334155;
+      border-radius: 5px;
+      margin: 14px 0 8px;
+      overflow: hidden;
+    }
+    .meter-bar {
+      height: 100%;
+      width: 0%;
+      background-color: #ef4444;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+    .strength-text {
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      text-align: right;
+      color: #94a3b8;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    li {
+      margin-bottom: 8px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    li.valid {
+      color: #4ade80;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>PASSWORD CHECKER</h2>
+    <div class="input-group">
+      <input type="password" id="password" placeholder="Enter a password..." />
+      <button type="button" class="toggle-btn" id="toggle">Show</button>
+    </div>
+
+    <div class="meter-container">
+      <div class="meter-bar" id="meter-bar"></div>
+    </div>
+    <div class="strength-text" id="strength-text">Enter a password</div>
+
+    <ul>
+      <li id="req-length">✖ At least 8 characters</li>
+      <li id="req-upper">✖ At least one uppercase letter</li>
+      <li id="req-lower">✖ At least one lowercase letter</li>
+      <li id="req-number">✖ At least one number</li>
+      <li id="req-special">✖ At least one special character (!@#$...)</li>
+    </ul>
+  </div>
+
+  <script>
+    const passwordInput = document.getElementById("password");
+    const toggleBtn = document.getElementById("toggle");
+    const meterBar = document.getElementById("meter-bar");
+    const strengthText = document.getElementById("strength-text");
+
+    const requirements = [
+      { id: "req-length", regex: /.{8,}/, label: "At least 8 characters" },
+      { id: "req-upper", regex: /[A-Z]/, label: "At least one uppercase letter" },
+      { id: "req-lower", regex: /[a-z]/, label: "At least one lowercase letter" },
+      { id: "req-number", regex: /[0-9]/, label: "At least one number" },
+      { id: "req-special", regex: /[^A-Za-z0-9]/, label: "At least one special character (!@#$...)" }
+    ];
+
+    toggleBtn.addEventListener("click", () => {
+      const isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+      toggleBtn.textContent = isPassword ? "Hide" : "Show";
+    });
+
+    passwordInput.addEventListener("input", () => {
+      const val = passwordInput.value;
+      let score = 0;
+
+      requirements.forEach((req) => {
+        const el = document.getElementById(req.id);
+        if (req.regex.test(val)) {
+          score++;
+          el.classList.add("valid");
+          el.textContent = `✔ ${req.label}`;
+        } else {
+          el.classList.remove("valid");
+          el.textContent = `✖ ${req.label}`;
+        }
+      });
+
+      const levels = [
+        { width: "0%", color: "#ef4444", text: "Enter a password" },
+        { width: "20%", color: "#ef4444", text: "Very Weak" },
+        { width: "40%", color: "#f97316", text: "Weak" },
+        { width: "60%", color: "#eab308", text: "Moderate" },
+        { width: "80%", color: "#84cc16", text: "Strong" },
+        { width: "100%", color: "#22c55e", text: "Very Strong" }
+      ];
+
+      const current = val.length === 0 ? levels[0] : levels[score];
+      meterBar.style.width = current.width;
+      meterBar.style.backgroundColor = current.color;
+      strengthText.textContent = current.text;
+      strengthText.style.color = val.length === 0 ? "#94a3b8" : current.color;
+    });
+  </script>
+</body>
+</html>
